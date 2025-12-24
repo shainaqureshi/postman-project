@@ -1,0 +1,1507 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "JSONPlaceholder Complete API Collection",
+		"description": "# JSONPlaceholder API - Complete CRUD Operations\n\n## Overview\nThis collection demonstrates complete end-to-end API testing using JSONPlaceholder, a free fake REST API for testing and prototyping.\n\n## Base URL\n`https://jsonplaceholder.typicode.com`\n\n## Resources Available\n- **Users** - 10 users\n- **Posts** - 100 posts\n- **Comments** - 500 comments\n- **Todos** - 200 todos\n- **Albums** - 100 albums\n- **Photos** - 5000 photos\n\n## What You'll Learn\n✅ GET requests with filtering and query parameters\n✅ POST requests to create resources\n✅ PUT requests to update entire resources\n✅ PATCH requests to partially update resources\n✅ DELETE requests to remove resources\n✅ Comprehensive test scripts\n✅ Environment variables usage\n✅ Response validation\n✅ Collection Runner workflows\n\n## Running the Collection\n1. Import the environment file\n2. Select the JSONPlaceholder environment\n3. Run individual requests or use Collection Runner\n4. Check test results in the Test Results tab\n\n**Note:** JSONPlaceholder is a fake API - POST, PUT, PATCH, and DELETE requests won't actually modify the data, but they will return proper responses.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Users",
+			"description": "Operations related to user management - fetching, creating, updating, and deleting users.",
+			"item": [
+				{
+					"name": "Get All Users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response time is less than 500ms",
+									"pm.test(\"Response time is less than 500ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});",
+									"",
+									"// Test 3: Response is JSON",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"// Test 4: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 5: Array has 10 users",
+									"pm.test(\"Array contains 10 users\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.lengthOf(10);",
+									"});",
+									"",
+									"// Test 6: First user has required properties",
+									"pm.test(\"Users have required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const firstUser = jsonData[0];",
+									"    pm.expect(firstUser).to.have.property('id');",
+									"    pm.expect(firstUser).to.have.property('name');",
+									"    pm.expect(firstUser).to.have.property('email');",
+									"    pm.expect(firstUser).to.have.property('username');",
+									"});",
+									"",
+									"// Save first user ID for later requests",
+									"if (pm.response.code === 200) {",
+									"    const users = pm.response.json();",
+									"    if (users.length > 0) {",
+									"        pm.environment.set(\"userId\", users[0].id);",
+									"        pm.environment.set(\"userName\", users[0].name);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						},
+						"description": "Retrieves all users from the API. Returns an array of 10 user objects."
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is JSON",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"// Test 3: User ID matches requested ID",
+									"pm.test(\"User ID matches requested ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedId = parseInt(pm.environment.get(\"userId\") || \"1\");",
+									"    pm.expect(jsonData.id).to.equal(requestedId);",
+									"});",
+									"",
+									"// Test 4: User has valid email format",
+									"pm.test(\"User has valid email format\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);",
+									"});",
+									"",
+									"// Test 5: User has address information",
+									"pm.test(\"User has address information\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('address');",
+									"    pm.expect(jsonData.address).to.have.property('street');",
+									"    pm.expect(jsonData.address).to.have.property('city');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Retrieves a single user by their ID. Uses the userId from environment variables."
+					},
+					"response": []
+				},
+				{
+					"name": "Create New User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 201 (Created)",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test 2: Response is JSON",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"// Test 3: Response contains new user ID",
+									"pm.test(\"Response contains user ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData.id).to.be.a('number');",
+									"});",
+									"",
+									"// Test 4: Created user has correct name",
+									"pm.test(\"Created user has correct name\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.name).to.equal(requestBody.name);",
+									"});",
+									"",
+									"// Test 5: Created user has correct email",
+									"pm.test(\"Created user has correct email\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.email).to.equal(requestBody.email);",
+									"});",
+									"",
+									"// Save the new user ID",
+									"if (pm.response.code === 201) {",
+									"    const newUser = pm.response.json();",
+									"    pm.environment.set(\"newUserId\", newUser.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"username\": \"johndoe\",\n  \"email\": \"john.doe@example.com\",\n  \"address\": {\n    \"street\": \"123 Main St\",\n    \"city\": \"New York\",\n    \"zipcode\": \"10001\"\n  },\n  \"phone\": \"555-1234\",\n  \"website\": \"johndoe.com\",\n  \"company\": {\n    \"name\": \"Doe Enterprises\",\n    \"catchPhrase\": \"Innovation at its finest\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						},
+						"description": "Creates a new user. Note: This won't actually create a user on the server, but will return a response as if it did."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User (PUT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is JSON",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"// Test 3: User ID is preserved",
+									"pm.test(\"User ID is preserved\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedId = parseInt(pm.environment.get(\"userId\") || \"1\");",
+									"    pm.expect(jsonData.id).to.equal(requestedId);",
+									"});",
+									"",
+									"// Test 4: Name was updated",
+									"pm.test(\"Name was updated correctly\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.name).to.equal(requestBody.name);",
+									"});",
+									"",
+									"// Test 5: Email was updated",
+									"pm.test(\"Email was updated correctly\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.email).to.equal(requestBody.email);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{userId}},\n  \"name\": \"Jane Doe Updated\",\n  \"username\": \"janedoe_updated\",\n  \"email\": \"jane.updated@example.com\",\n  \"address\": {\n    \"street\": \"456 Updated Ave\",\n    \"city\": \"Los Angeles\",\n    \"zipcode\": \"90001\"\n  },\n  \"phone\": \"555-5678\",\n  \"website\": \"janedoe-updated.com\",\n  \"company\": {\n    \"name\": \"Updated Company\",\n    \"catchPhrase\": \"Always improving\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Updates an entire user resource (replaces all fields). PUT requires sending the complete object."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is JSON",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"// Test 3: Patched fields are updated",
+									"pm.test(\"Patched email was updated\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.email).to.equal(requestBody.email);",
+									"});",
+									"",
+									"// Test 4: Response contains the patched data",
+									"pm.test(\"Response reflects partial update\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('email');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"partially.updated@example.com\",\n  \"phone\": \"555-9999\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Partially updates a user resource. PATCH only requires sending the fields you want to update."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response time is acceptable",
+									"pm.test(\"Response time is less than 300ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(300);",
+									"});",
+									"",
+									"// Test 3: Deletion confirmed (empty object response)",
+									"pm.test(\"Deletion returns empty object\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Object.keys(jsonData).length).to.equal(0);",
+									"});",
+									"",
+									"console.log(\"User deleted successfully (simulated)\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Deletes a user by ID. Note: This is a fake API, so the user won't actually be deleted."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Posts",
+			"description": "Operations for managing blog posts - create, read, update, and delete posts.",
+			"item": [
+				{
+					"name": "Get All Posts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: Array has 100 posts",
+									"pm.test(\"Array contains 100 posts\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.lengthOf(100);",
+									"});",
+									"",
+									"// Test 4: Posts have required properties",
+									"pm.test(\"Posts have required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const firstPost = jsonData[0];",
+									"    pm.expect(firstPost).to.have.property('userId');",
+									"    pm.expect(firstPost).to.have.property('id');",
+									"    pm.expect(firstPost).to.have.property('title');",
+									"    pm.expect(firstPost).to.have.property('body');",
+									"});",
+									"",
+									"// Save first post ID",
+									"if (pm.response.code === 200) {",
+									"    const posts = pm.response.json();",
+									"    if (posts.length > 0) {",
+									"        pm.environment.set(\"postId\", posts[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							]
+						},
+						"description": "Retrieves all 100 posts from the API."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Posts by User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: All posts belong to the requested user",
+									"pm.test(\"All posts belong to requested user\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedUserId = parseInt(pm.environment.get(\"userId\") || \"1\");",
+									"    jsonData.forEach(post => {",
+									"        pm.expect(post.userId).to.equal(requestedUserId);",
+									"    });",
+									"});",
+									"",
+									"// Test 4: Posts array is not empty",
+									"pm.test(\"User has posts\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts?userId={{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{userId}}"
+								}
+							]
+						},
+						"description": "Retrieves all posts created by a specific user using query parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Post by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Post ID matches requested ID",
+									"pm.test(\"Post ID matches requested ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedId = parseInt(pm.environment.get(\"postId\") || \"1\");",
+									"    pm.expect(jsonData.id).to.equal(requestedId);",
+									"});",
+									"",
+									"// Test 3: Post has title and body",
+									"pm.test(\"Post has title and body\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.title).to.be.a('string').and.not.empty;",
+									"    pm.expect(jsonData.body).to.be.a('string').and.not.empty;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts",
+								"{{postId}}"
+							]
+						},
+						"description": "Retrieves a single post by its ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Create New Post",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 201",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test 2: Response contains new post ID",
+									"pm.test(\"Response contains post ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData.id).to.be.a('number');",
+									"});",
+									"",
+									"// Test 3: Created post has correct title",
+									"pm.test(\"Created post has correct title\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.title).to.equal(requestBody.title);",
+									"});",
+									"",
+									"// Test 4: Created post has correct body",
+									"pm.test(\"Created post has correct body\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.body).to.equal(requestBody.body);",
+									"});",
+									"",
+									"// Test 5: Created post has correct userId",
+									"pm.test(\"Created post has correct userId\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.userId).to.equal(requestBody.userId);",
+									"});",
+									"",
+									"// Save the new post ID",
+									"if (pm.response.code === 201) {",
+									"    const newPost = pm.response.json();",
+									"    pm.environment.set(\"newPostId\", newPost.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"My Amazing Blog Post\",\n  \"body\": \"This is the content of my amazing blog post. It contains valuable information and insights.\",\n  \"userId\": {{userId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/posts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							]
+						},
+						"description": "Creates a new blog post associated with a user."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Post (PUT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Post ID is preserved",
+									"pm.test(\"Post ID is preserved\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedId = parseInt(pm.environment.get(\"postId\") || \"1\");",
+									"    pm.expect(jsonData.id).to.equal(requestedId);",
+									"});",
+									"",
+									"// Test 3: Title was updated",
+									"pm.test(\"Title was updated correctly\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.title).to.equal(requestBody.title);",
+									"});",
+									"",
+									"// Test 4: Body was updated",
+									"pm.test(\"Body was updated correctly\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.body).to.equal(requestBody.body);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{postId}},\n  \"title\": \"Updated Blog Post Title\",\n  \"body\": \"This is the completely updated content of the blog post with new information.\",\n  \"userId\": {{userId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/posts/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts",
+								"{{postId}}"
+							]
+						},
+						"description": "Completely replaces a post with new data."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Post (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Title was patched",
+									"pm.test(\"Title was patched correctly\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.title).to.equal(requestBody.title);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Partially Updated Title Only\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/posts/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts",
+								"{{postId}}"
+							]
+						},
+						"description": "Partially updates only specific fields of a post."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Post",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Deletion confirmed",
+									"pm.test(\"Deletion returns empty object\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(Object.keys(jsonData).length).to.equal(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts",
+								"{{postId}}"
+							]
+						},
+						"description": "Deletes a post by ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Comments",
+			"description": "Operations for managing comments on posts.",
+			"item": [
+				{
+					"name": "Get All Comments",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: Array has 500 comments",
+									"pm.test(\"Array contains 500 comments\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.lengthOf(500);",
+									"});",
+									"",
+									"// Test 4: Comments have required properties",
+									"pm.test(\"Comments have required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const firstComment = jsonData[0];",
+									"    pm.expect(firstComment).to.have.property('postId');",
+									"    pm.expect(firstComment).to.have.property('id');",
+									"    pm.expect(firstComment).to.have.property('name');",
+									"    pm.expect(firstComment).to.have.property('email');",
+									"    pm.expect(firstComment).to.have.property('body');",
+									"});",
+									"",
+									"// Save first comment ID",
+									"if (pm.response.code === 200) {",
+									"    const comments = pm.response.json();",
+									"    if (comments.length > 0) {",
+									"        pm.environment.set(\"commentId\", comments[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"comments"
+							]
+						},
+						"description": "Retrieves all 500 comments from the API."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Comments by Post",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: All comments belong to the requested post",
+									"pm.test(\"All comments belong to requested post\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedPostId = parseInt(pm.environment.get(\"postId\") || \"1\");",
+									"    jsonData.forEach(comment => {",
+									"        pm.expect(comment.postId).to.equal(requestedPostId);",
+									"    });",
+									"});",
+									"",
+									"// Test 4: Comments have valid email format",
+									"pm.test(\"Comments have valid email format\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.expect(jsonData[0].email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/comments?postId={{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"comments"
+							],
+							"query": [
+								{
+									"key": "postId",
+									"value": "{{postId}}"
+								}
+							]
+						},
+						"description": "Retrieves all comments for a specific post using query parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Comments for Post (Nested Route)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: All comments belong to the post",
+									"pm.test(\"All comments belong to the post\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedPostId = parseInt(pm.environment.get(\"postId\") || \"1\");",
+									"    jsonData.forEach(comment => {",
+									"        pm.expect(comment.postId).to.equal(requestedPostId);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts/{{postId}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts",
+								"{{postId}}",
+								"comments"
+							]
+						},
+						"description": "Alternative way to get comments using nested route structure."
+					},
+					"response": []
+				},
+				{
+					"name": "Create New Comment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 201",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test 2: Response contains comment ID",
+									"pm.test(\"Response contains comment ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});",
+									"",
+									"// Test 3: Created comment has correct data",
+									"pm.test(\"Created comment has correct data\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.name).to.equal(requestBody.name);",
+									"    pm.expect(jsonData.email).to.equal(requestBody.email);",
+									"    pm.expect(jsonData.body).to.equal(requestBody.body);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"postId\": {{postId}},\n  \"name\": \"My Insightful Comment\",\n  \"email\": \"commenter@example.com\",\n  \"body\": \"This is a very insightful comment on the post. I learned a lot from this!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"comments"
+							]
+						},
+						"description": "Creates a new comment on a post."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Todos",
+			"description": "Operations for managing todo items.",
+			"item": [
+				{
+					"name": "Get All Todos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: Array has 200 todos",
+									"pm.test(\"Array contains 200 todos\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.lengthOf(200);",
+									"});",
+									"",
+									"// Test 4: Todos have required properties",
+									"pm.test(\"Todos have required properties\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const firstTodo = jsonData[0];",
+									"    pm.expect(firstTodo).to.have.property('userId');",
+									"    pm.expect(firstTodo).to.have.property('id');",
+									"    pm.expect(firstTodo).to.have.property('title');",
+									"    pm.expect(firstTodo).to.have.property('completed');",
+									"});",
+									"",
+									"// Test 5: Completed is boolean",
+									"pm.test(\"Completed field is boolean\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData[0].completed).to.be.a('boolean');",
+									"});",
+									"",
+									"// Save first todo ID",
+									"if (pm.response.code === 200) {",
+									"    const todos = pm.response.json();",
+									"    if (todos.length > 0) {",
+									"        pm.environment.set(\"todoId\", todos[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/todos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"todos"
+							]
+						},
+						"description": "Retrieves all 200 todos from the API."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Todos by User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: All todos belong to requested user",
+									"pm.test(\"All todos belong to requested user\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestedUserId = parseInt(pm.environment.get(\"userId\") || \"1\");",
+									"    jsonData.forEach(todo => {",
+									"        pm.expect(todo.userId).to.equal(requestedUserId);",
+									"    });",
+									"});",
+									"",
+									"// Test 3: User has todos",
+									"pm.test(\"User has todos\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.above(0);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/todos?userId={{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"todos"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "{{userId}}"
+								}
+							]
+						},
+						"description": "Retrieves all todos for a specific user."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Completed Todos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: All todos are completed",
+									"pm.test(\"All todos are completed\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    jsonData.forEach(todo => {",
+									"        pm.expect(todo.completed).to.be.true;",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/todos?completed=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"todos"
+							],
+							"query": [
+								{
+									"key": "completed",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Retrieves only completed todos using query parameter filtering."
+					},
+					"response": []
+				},
+				{
+					"name": "Create New Todo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 201",
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test 2: Response contains todo ID",
+									"pm.test(\"Response contains todo ID\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});",
+									"",
+									"// Test 3: Created todo has correct data",
+									"pm.test(\"Created todo has correct data\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.title).to.equal(requestBody.title);",
+									"    pm.expect(jsonData.completed).to.equal(requestBody.completed);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": {{userId}},\n  \"title\": \"Learn Postman Collection Runner\",\n  \"completed\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/todos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"todos"
+							]
+						},
+						"description": "Creates a new todo item."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Todo Status (PATCH)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Completed status was updated",
+									"pm.test(\"Completed status was updated\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    const requestBody = JSON.parse(pm.request.body.raw);",
+									"    pm.expect(jsonData.completed).to.equal(requestBody.completed);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"completed\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/todos/{{todoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"todos",
+								"{{todoId}}"
+							]
+						},
+						"description": "Marks a todo as completed or incomplete."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Advanced Filtering",
+			"description": "Advanced examples of filtering, pagination, and nested routes.",
+			"item": [
+				{
+					"name": "Get User's Posts and Comments Combined",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// This is a workflow test that chains multiple requests",
+									"",
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: User exists",
+									"pm.test(\"User data retrieved\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('name');",
+									"    pm.expect(jsonData).to.have.property('email');",
+									"});",
+									"",
+									"console.log(\"=== User Profile ===\");",
+									"const user = pm.response.json();",
+									"console.log(\"Name: \" + user.name);",
+									"console.log(\"Email: \" + user.email);",
+									"console.log(\"City: \" + user.address.city);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Step 1: Get user information. Use Collection Runner to chain this with posts and comments requests."
+					},
+					"response": []
+				},
+				{
+					"name": "Filter Posts by Title",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test 3: Filtered results match query",
+									"pm.test(\"Posts match title filter\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        jsonData.forEach(post => {",
+									"            pm.expect(post.title.toLowerCase()).to.include('qui');",
+									"        });",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts?title_like=qui",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							],
+							"query": [
+								{
+									"key": "title_like",
+									"value": "qui",
+									"description": "Search for posts with 'qui' in the title"
+								}
+							]
+						},
+						"description": "Demonstrates filtering posts by partial title match using query parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Pagination - Limit and Page",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Status code is 200",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test 2: Response returns limited number of items",
+									"pm.test(\"Response returns 10 items\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.lengthOf(10);",
+									"});",
+									"",
+									"// Test 3: Items start at correct offset",
+									"pm.test(\"Items are from page 2\", function () {",
+									"    const jsonData = pm.response.json();",
+									"    // With _page=2 and _limit=10, first item should be ID 11",
+									"    pm.expect(jsonData[0].id).to.equal(11);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/posts?_limit=10&_page=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							],
+							"query": [
+								{
+									"key": "_limit",
+									"value": "10",
+									"description": "Number of items per page"
+								},
+								{
+									"key": "_page",
+									"value": "2",
+									"description": "Page number"
+								}
+							]
+						},
+						"description": "Demonstrates pagination using _limit and _page query parameters."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection-level pre-request script",
+					"// This runs before every request in the collection",
+					"",
+					"// Log the current request",
+					"console.log(\"====================================\");",
+					"console.log(\"Request: \" + pm.info.requestName);",
+					"console.log(\"URL: \" + pm.request.url);",
+					"console.log(\"====================================\");"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Collection-level test script",
+					"// This runs after every request in the collection",
+					"",
+					"// Log response details",
+					"console.log(\"Response Status: \" + pm.response.code);",
+					"console.log(\"Response Time: \" + pm.response.responseTime + \"ms\");",
+					"console.log(\"====================================\\n\");"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://jsonplaceholder.typicode.com",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,15 @@
+# Ignore test run exports (optional - remove if you want to track them)
+*.postman_test_run.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
